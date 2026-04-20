@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Memo_training" parent="android:Theme.DeviceDefault.Light.NoActionBar" />
+</resources>
