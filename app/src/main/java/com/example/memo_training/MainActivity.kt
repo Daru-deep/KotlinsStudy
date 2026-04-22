@@ -35,33 +35,42 @@ sealed class Screen {
 
 @Composable
 fun MemoApp(storage: MemoStorage) {
-    var memos by remember { mutableStateOf(storage.load()) }
+    val viewModel = remember { MemoViewModel(storage) }
     var screen by remember { mutableStateOf<Screen>(Screen.List) }
+
+
+
 
     when (val s = screen) {
         is Screen.List -> MemoListScreen(
-            memos = memos,
+            memos = viewModel.filteredMemos,
             onMemoClick = { screen = Screen.Edit(it) },
-            onAddClick = { screen = Screen.Edit(null) }
+            onAddClick = { screen = Screen.Edit(null) },
+            onSearchWordChange = {viewModel.searchWord.value = it},
+            searchWord = viewModel.searchWord.value,
+            isSorted = viewModel.isSorted.value,
+            onSortedChange = {viewModel.isSorted.value = !viewModel.isSorted.value}
+
         )
         is Screen.Edit -> MemoEditScreen(
             memo = s.memo,
             onSave = { title, content ->
-                memos = if (s.memo == null) {
-                    val newId = (memos.maxOfOrNull { it.id } ?: 0L) + 1L
-                    memos + Memo(newId, title, content)
+                if (s.memo == null) {
+                    viewModel.add(title,content)
                 } else {
-                    memos.map { if (it.id == s.memo.id) it.copy(title = title, content = content) else it }
+                    viewModel.update(s.memo.id,title,content)
                 }
-                storage.save(memos)
                 screen = Screen.List
             },
             onDelete = if (s.memo != null) ({
-                memos = memos.filter { it.id != s.memo.id }
-                storage.save(memos)
+                viewModel.delete(s.memo.id)
                 screen = Screen.List
             }) else null,
             onBack = { screen = Screen.List }
         )
     }
+
+
+
+
 }

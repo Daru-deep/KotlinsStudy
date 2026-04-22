@@ -106,6 +106,12 @@ if (isError) {
 
 これらは **Jetpack Compose Material3** ライブラリが提供している。`build.gradle.kts` に依存関係を追加することで使える。
 
+| パーツ | 役割 |
+|---|---|
+| `Column` | 子要素を縦に並べる |
+| `Row` | 子要素を横に並べる |
+| `Box` | 子要素を重ねる・中央揃えなどに使う |
+
 ---
 
 ## 5. 画面遷移の仕組み
@@ -126,3 +132,56 @@ when (screen) {
 
 - `screen` の値を書き換えると `mutableStateOf` が Compose に通知
 - `when` で現在の画面を切り替えて再描画
+
+---
+
+## 6. リスト操作
+
+### filter（絞り込み）
+条件に合う要素だけ残す。
+
+```kotlin
+memos.filter { it.title.contains(searchWord) }
+```
+
+- `{ }` の中に条件を書く
+- `it` は1件ずつ渡ってくる要素
+- `contains` は部分一致チェック（`==` は完全一致）
+
+### sortedBy（並び替え）
+指定したキーで昇順に並び替える。
+
+```kotlin
+memos.sortedBy { it.title }
+```
+
+### 派生値（Stateから計算される値）
+`State` が変わると自動で再計算される。`remember` 不要。
+
+```kotlin
+val filteredMemos = memos.filter { it.title.contains(searchWord) }
+```
+
+---
+
+## 7. ラムダ式の型宣言パターン
+
+```kotlin
+() -> Unit           // 引数なし・戻り値なし
+(String) -> Unit     // String を受け取る・戻り値なし
+(Memo) -> Unit       // Memo を受け取る・戻り値なし
+```
+
+- `Unit` = 戻り値なし（Javaの `void` と同じ）
+- 呼び出し側ではラムダ `{ ... }` として渡す
+
+---
+
+## 8. 文字列テンプレート
+
+```kotlin
+Text("文字数：${content.length}")
+```
+
+- `${}` の中に式を書ける
+- 単純な変数なら `$変数名` でも書ける

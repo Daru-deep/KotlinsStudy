@@ -57,17 +57,21 @@ fun MemoEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it
                                 isError = false },
                 label = { Text("タイトル") },
+                isError = isError,
+
                 modifier = Modifier.fillMaxWidth()
             )
             if(isError){
-                Text("タイトルが入力されていません")
+                Text("タイトルが入力されていません",
+                    color = MaterialTheme.colorScheme.error)
             }
-
+            Text("文字数${content.length}")
             OutlinedTextField(
                 value = content,
                 onValueChange = { content = it },
